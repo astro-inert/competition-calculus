@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep the shared learning navigation in the root shell and each workspace section in its own route so navigation and page metadata remain consistent.
+- Keep reusable empty learning views in the learning-page module so placeholders can be replaced without duplicating page layout.
