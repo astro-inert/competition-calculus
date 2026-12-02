@@ -34,3 +34,6 @@ use the editor.
 - Keep reusable empty learning views in the learning-page module so placeholders can be replaced without duplicating page layout.
 - Keep curriculum, practice and tournament data in `src/lib/{curriculum,questions,tournaments}.ts` and render it only through `src/components/curriculum-ui.tsx`, so content edits never touch routes or layout.
 - Render math with KaTeX via the `TeX` helper in `curriculum-ui.tsx` (trust off) so formulas stay safe and consistent.
+- Write lesson, problem and guide text as Markdown with `$…$`/`$$…$$` math and render it only through the `Markdown`/`Inline` helpers in `curriculum-ui.tsx`, so imported study text needs no per-item markup.
+- Tag each official tournament problem with a `moduleIds` list, since one contest question can belong to several modules.
+- List an official problem only after its summary has been matched against the linked organizer PDF, so the archive never mislabels a contest question.
