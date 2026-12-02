@@ -18,7 +18,7 @@ export function LearningShell({ children }: { children: ReactNode }) {
   return <div className="app-shell">
     <aside className={`sidebar ${menuOpen ? "is-open" : ""}`}>
       <Link to="/" className="brand" onClick={() => setMenuOpen(false)} aria-label="Competition Calculus home">
-        <span className="brand-symbol">∫</span><span className="brand-name">Competition<br />Calculus</span>
+        <svg className="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--primary)" /><path d="M25.5 11.2c-3.4-1.3-5.5.4-5.5 4.3v9c0 3.9-2.1 5.6-5.5 4.3" fill="none" stroke="var(--primary-foreground)" strokeWidth="2.6" strokeLinecap="round" /></svg><span className="brand-name">Competition<br />Calculus</span>
       </Link>
       <div className="nav-label">Your workspace</div>
       <nav className="side-nav" aria-label="Main navigation">
