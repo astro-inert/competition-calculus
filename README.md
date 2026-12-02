@@ -1,4 +1,4 @@
-# Competition Calculus
+# calccomp2
 
 create a website for learning competition calculus with all the placeholders don’t put anything just yet
 

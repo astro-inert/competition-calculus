@@ -63,8 +63,8 @@ export function LearningShell({ children }: { children: ReactNode }) {
     <a className="skip-link" href="#main-content">Skip to main content</a>
     <aside id="site-menu" className={`sidebar ${menuOpen ? "is-open" : ""}`}>
       <div className="sidebar-head">
-        <Link to="/" className="brand" onClick={() => setMenuOpen(false)} aria-label="Competition Calculus home">
-          <svg className="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--primary)" /><path d="M25.5 11.2c-3.4-1.3-5.5.4-5.5 4.3v9c0 3.9-2.1 5.6-5.5 4.3" fill="none" stroke="var(--primary-foreground)" strokeWidth="2.6" strokeLinecap="round" /></svg><span className="brand-name">Competition<br />Calculus</span>
+        <Link to="/" className="brand" onClick={() => setMenuOpen(false)} aria-label="calccomp2 home">
+          <svg className="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="var(--primary)" /><path d="M25.5 11.2c-3.4-1.3-5.5.4-5.5 4.3v9c0 3.9-2.1 5.6-5.5 4.3" fill="none" stroke="var(--primary-foreground)" strokeWidth="2.6" strokeLinecap="round" /></svg><span className="brand-name">calccomp2</span>
         </Link>
         <Button ref={closeButton} className="menu-close" variant="ghost" size="icon" aria-label="Close navigation" onClick={dismiss}><X /></Button>
       </div>
@@ -77,7 +77,7 @@ export function LearningShell({ children }: { children: ReactNode }) {
     <div className="workspace" inert={menuOpen}>
       <header className="topbar">
         <div className="flex items-center gap-2"><Button ref={openButton} className="mobile-menu" variant="ghost" size="icon" aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(true)}><Menu /></Button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={12} /><strong>{current}</strong></div></div>
-        <div className="topbar-end"><span className="workspace-label">Competition Calculus</span>{ready && (user ? <Link className="account-entry" to="/account" aria-label={displayName ? `Account: ${displayName}` : "Account"}><UserRound size={15} /><span>{displayName ?? "Account"}</span></Link> : <Link className="account-entry" to="/auth">Sign in</Link>)}</div>
+        <div className="topbar-end"><span className="workspace-label">calccomp2</span>{ready && (user ? <Link className="account-entry" to="/account" aria-label={displayName ? `Account: ${displayName}` : "Account"}><UserRound size={15} /><span>{displayName ?? "Account"}</span></Link> : <Link className="account-entry" to="/auth">Sign in</Link>)}</div>
       </header>
       <div id="main-content" tabIndex={-1}>{children}</div>
     </div>

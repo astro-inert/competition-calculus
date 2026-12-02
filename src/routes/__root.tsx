@@ -83,9 +83,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Competition Calculus" },
+      { title: "calccomp2" },
       { name: "description", content: "Your competition calculus learning workspace." },
-      { property: "og:title", content: "Competition Calculus" },
+      { property: "og:title", content: "calccomp2" },
       { property: "og:description", content: "Your competition calculus learning workspace." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
