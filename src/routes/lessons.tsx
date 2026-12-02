@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/components/learning-page';
 import { LessonsView } from '@/components/curriculum-ui';
-export const Route = createFileRoute('/lessons')({head:()=>pageHead('Lessons'),component:LessonsView});
+import { validateModuleSearch } from '@/lib/module-selection';
+export const Route = createFileRoute('/lessons')({validateSearch:validateModuleSearch,head:()=>pageHead('Lessons'),component:LessonsView});

@@ -43,3 +43,7 @@ use the editor.
 - Keep lesson and problem ids stable (`sNN` per module, `M<n>.NN` for practice), since saved progress in the browser is keyed by them.
 - Record a concern about an organizer's printed answer in the problem's `note` field and show it on the card, leaving links and summaries unchanged, so the archive never silently endorses or rewrites an official key.
 - Read `studyGuides` for display and tests from `src/lib/resource-study-materials.ts`, which extends the base guides in `curriculum.ts`, so the Resources page has one source.
+- Keep the selected module in the `module` URL search param on Lessons and Practice, validated and resolved in `src/lib/module-selection.ts`, so module links are shareable and survive refresh and Back/Forward.
+- Read and write completion only through `src/lib/progress.ts` and the `useProgress` hook, keeping its storage key, so pages and tabs agree and a failed save is shown instead of hidden.
+- Render one-of-several filters with the `Segmented` helper in `curriculum-ui.tsx` (Radix ToggleGroup), so every selector has the same keyboard behaviour and selected state.
+- Show no account or profile controls while the site has no sign-in, so the interface never implies a feature that does not exist.
