@@ -1,4 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { pageHead } from '@/components/learning-page';
-import { ResourcesView } from '@/components/curriculum-ui';
-export const Route = createFileRoute('/resources')({head:()=>pageHead('Resources'),component:ResourcesView});
+import { ResourcesLibraryView } from '@/components/resources-library';
+
+export const Route = createFileRoute('/resources')({
+ head: () => pageHead('Resources'),
+ component: ResourcesLibraryView,
+});

@@ -42,3 +42,4 @@ use the editor.
 - Record an unreviewed module placement of an official problem in its `proposed` field and show it as under review, leaving `primary` on the reviewed topic, so suggestions are never presented as verified.
 - Keep lesson and problem ids stable (`sNN` per module, `M<n>.NN` for practice), since saved progress in the browser is keyed by them.
 - Record a concern about an organizer's printed answer in the problem's `note` field and show it on the card, leaving links and summaries unchanged, so the archive never silently endorses or rewrites an official key.
+- Keep outside study references and their topic mappings in `src/lib/resources-data.ts`, keyed by curriculum module id, and render them only through `src/components/resources-library.tsx`, so a link is edited once and reused across topics.
