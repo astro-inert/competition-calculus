@@ -187,6 +187,41 @@
 .breadcrumb strong { color: var(--foreground); font-weight: 500; }
 .topbar-end { display: flex; align-items: center; gap: 15px; }
 .workspace-label { font-size: 11px; color: var(--muted-foreground); }
+.account-entry { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 650; color: var(--foreground); background: var(--card); }
+.account-entry:hover { border-color: var(--primary); }
+.account-entry:focus-visible, .account-link:focus-visible, .google-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.account-entry span { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-name { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: 100%; }
+.account-name label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.account-name input { flex: 1; min-width: 180px; max-width: 320px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--foreground); padding: 9px 12px; font-size: 13px; }
+.account-name input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.account-card p.account-saved { color: var(--study-foreground); margin: 0; }
+.account-card p.account-error { margin: 0; color: var(--destructive); }
+@media (max-width: 760px) { .account-entry span { max-width: 90px; } }
+.account-page { max-width: 720px; margin-left: 0; }
+.account-card { border: 1px solid var(--border); background: var(--card); border-radius: 11px; padding: 24px; margin-top: 20px; display: grid; gap: 14px; justify-items: start; }
+.account-card h2 { font-family: var(--font-display); font-size: 17px; font-weight: 750; }
+.account-card p { font-size: 13px; line-height: 1.7; color: var(--muted-foreground); }
+.account-card p strong { color: var(--foreground); font-weight: 650; overflow-wrap: anywhere; }
+.account-danger { border-color: color-mix(in oklch, var(--destructive) 35%, var(--border)); }
+.account-note { font-size: 12px; }
+.account-link { font-size: 13px; font-weight: 650; color: var(--study-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.account-error { margin-top: 14px; font-size: 13px; color: var(--destructive); }
+.account-confirm-delete { background: var(--destructive); color: var(--destructive-foreground); }
+.account-confirm-delete:hover { background: color-mix(in oklch, var(--destructive) 88%, black); }
+/* Google's own button colours, required by its branding rules. */
+.google-button { display: inline-flex; align-items: center; gap: 10px; background: #ffffff; color: #1f1f1f; border: 1px solid #747775; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; }
+.google-button:disabled { opacity: .6; cursor: default; }
+.scratchpad-toggle { position: fixed; right: 20px; bottom: 20px; z-index: 40; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 8px 24px color-mix(in oklch, var(--foreground) 22%, transparent); cursor: pointer; }
+.scratchpad-toggle:focus-visible, .scratchpad button:focus-visible, .scratchpad-handle:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.scratchpad { position: fixed; z-index: 40; width: min(380px, calc(100vw - 16px)); background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px color-mix(in oklch, var(--foreground) 24%, transparent); }
+.scratchpad-bar { display: flex; align-items: center; gap: 2px; padding: 5px 6px; background: var(--study); color: var(--study-foreground); border-bottom: 1px solid var(--border); }
+.scratchpad-handle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 12px; font-weight: 700; cursor: grab; touch-action: none; user-select: none; border-radius: 7px; }
+.scratchpad-handle:active { cursor: grabbing; }
+.scratchpad-bar button { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 7px; cursor: pointer; color: var(--study-foreground); }
+.scratchpad-bar button:hover, .scratchpad-bar button.is-active { background: var(--card); }
+.scratchpad-bar button:disabled { opacity: .4; cursor: default; background: transparent; }
+.scratchpad-sheet { display: block; width: 100%; height: min(320px, 55vh); background: #ffffff; color: oklch(0.25 0.015 20); touch-action: none; cursor: crosshair; }
 .page-content { max-width: 1440px; padding: 43px 45px 24px; margin: 0 auto; }
 .eyebrow { font-size: 10px; font-weight: 650; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 12px; }
 .page-heading { font-family: var(--font-display); font-size: 30px; font-weight: 650; line-height: 1.3; }

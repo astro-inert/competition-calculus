@@ -10,14 +10,26 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompetitionsRouteImport } from './routes/competitions'
 import { Route as LessonsRouteImport } from './routes/lessons'
 import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CompetitionsRoute = CompetitionsRouteImport.update({
@@ -40,40 +52,76 @@ const ResourcesRoute = ResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/competitions': typeof CompetitionsRoute
   '/lessons': typeof LessonsRoute
   '/practice': typeof PracticeRoute
   '/resources': typeof ResourcesRoute
+  '/account': typeof AuthenticatedAccountRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/competitions': typeof CompetitionsRoute
   '/lessons': typeof LessonsRoute
   '/practice': typeof PracticeRoute
   '/resources': typeof ResourcesRoute
+  '/account': typeof AuthenticatedAccountRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/competitions': typeof CompetitionsRoute
   '/lessons': typeof LessonsRoute
   '/practice': typeof PracticeRoute
   '/resources': typeof ResourcesRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/competitions' | '/lessons' | '/practice' | '/resources'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/competitions'
+    | '/lessons'
+    | '/practice'
+    | '/resources'
+    | '/account'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/competitions' | '/lessons' | '/practice' | '/resources'
+  to:
+    | '/'
+    | '/auth'
+    | '/competitions'
+    | '/lessons'
+    | '/practice'
+    | '/resources'
+    | '/account'
   id:
-    '__root__' | '/' | '/competitions' | '/lessons' | '/practice' | '/resources'
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/competitions'
+    | '/lessons'
+    | '/practice'
+    | '/resources'
+    | '/_authenticated/account'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   CompetitionsRoute: typeof CompetitionsRoute
   LessonsRoute: typeof LessonsRoute
   PracticeRoute: typeof PracticeRoute
@@ -87,6 +135,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/competitions': {
@@ -117,11 +179,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   CompetitionsRoute: CompetitionsRoute,
   LessonsRoute: LessonsRoute,
   PracticeRoute: PracticeRoute,

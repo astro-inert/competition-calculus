@@ -1,7 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, ChartNoAxesCombined, ChevronRight, FileText, LayoutDashboard, Menu, Trophy, X } from "lucide-react";
+import { BookOpen, ChartNoAxesCombined, ChevronRight, FileText, LayoutDashboard, Menu, Trophy, UserRound, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Scratchpad } from "@/components/scratchpad";
+import { useAuth } from "@/hooks/use-auth";
+import { useProfile } from "@/hooks/use-profile";
 
 const navigation = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
@@ -10,11 +13,14 @@ const navigation = [
   { to: "/competitions", label: "Competitions", icon: Trophy },
   { to: "/resources", label: "Resources", icon: FileText },
 ] as const;
+const otherPages: Record<string, string> = { "/auth": "Sign in", "/account": "Account" };
 
 export function LearningShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const current = navigation.find((item) => item.to === pathname)?.label ?? "Overview";
+  const current = navigation.find((item) => item.to === pathname)?.label ?? otherPages[pathname] ?? "Overview";
+  const { user, ready } = useAuth();
+  const { displayName } = useProfile();
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
@@ -71,9 +77,10 @@ export function LearningShell({ children }: { children: ReactNode }) {
     <div className="workspace" inert={menuOpen}>
       <header className="topbar">
         <div className="flex items-center gap-2"><Button ref={openButton} className="mobile-menu" variant="ghost" size="icon" aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen(true)}><Menu /></Button><div className="breadcrumb"><span>Workspace</span><ChevronRight size={12} /><strong>{current}</strong></div></div>
-        <div className="topbar-end"><span className="workspace-label">Competition Calculus</span></div>
+        <div className="topbar-end"><span className="workspace-label">Competition Calculus</span>{ready && (user ? <Link className="account-entry" to="/account" aria-label={displayName ? `Account: ${displayName}` : "Account"}><UserRound size={15} /><span>{displayName ?? "Account"}</span></Link> : <Link className="account-entry" to="/auth">Sign in</Link>)}</div>
       </header>
       <div id="main-content" tabIndex={-1}>{children}</div>
     </div>
+    <Scratchpad />
   </div>;
 }

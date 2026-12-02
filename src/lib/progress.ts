@@ -24,6 +24,11 @@ export function toggleId(ids: readonly string[], id: string): string[] {
   return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
 }
 
+/** Combines the account's saved items with the ones marked on this device, without repeats. */
+export function mergeProgress(account: readonly string[], device: readonly string[]): string[] {
+  return [...new Set([...account, ...device])];
+}
+
 export function createProgressStore(getStorage: () => ProgressStorage) {
   let state: ProgressState | undefined;
   const listeners = new Set<() => void>();
@@ -44,6 +49,18 @@ export function createProgressStore(getStorage: () => ProgressStorage) {
     emit();
   }
 
+  function save(ids: string[]) {
+    let saveFailed = false;
+    try {
+      getStorage().setItem(PROGRESS_KEY, JSON.stringify(ids));
+    } catch {
+      // Keep working for this visit, and say that it was not saved.
+      saveFailed = true;
+    }
+    state = { ids, saveFailed };
+    emit();
+  }
+
   return {
     getSnapshot: (): ProgressState => (state ??= load()),
     getServerSnapshot: (): ProgressState => SERVER_STATE,
@@ -56,15 +73,15 @@ export function createProgressStore(getStorage: () => ProgressStorage) {
       };
     },
     toggle(id: string) {
-      const ids = toggleId((state ??= load()).ids, id);
-      let saveFailed = false;
-      try {
-        getStorage().setItem(PROGRESS_KEY, JSON.stringify(ids));
-      } catch {
-        // Keep working for this visit, and say that it was not saved.
-        saveFailed = true;
-      }
-      state = { ids, saveFailed };
+      save(toggleId((state ??= load()).ids, id));
+    },
+    /** Replaces everything, e.g. with the account's progress on sign-in or with nothing on sign-out. */
+    replace(ids: readonly string[]) {
+      save([...new Set(ids)]);
+    },
+    /** The account copy could not be updated: keep the item on screen and say so. */
+    markSaveFailed() {
+      state = { ids: (state ??= load()).ids, saveFailed: true };
       emit();
     },
   };

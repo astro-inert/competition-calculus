@@ -46,4 +46,9 @@ use the editor.
 - Keep the selected module in the `module` URL search param on Lessons and Practice, validated and resolved in `src/lib/module-selection.ts`, so module links are shareable and survive refresh and Back/Forward.
 - Read and write completion only through `src/lib/progress.ts` and the `useProgress` hook, keeping its storage key, so pages and tabs agree and a failed save is shown instead of hidden.
 - Render one-of-several filters with the `Segmented` helper in `curriculum-ui.tsx` (Radix ToggleGroup), so every selector has the same keyboard behaviour and selected state.
-- Show no account or profile controls while the site has no sign-in, so the interface never implies a feature that does not exist.
+- Sign people in only through the Lovable Google broker on the public `/auth` page, and keep signed-in pages under `src/routes/_authenticated/`, so there is one sign-in path and one gate.
+- Keep the single auth listener in `AuthProvider` (`src/hooks/use-auth.tsx`) mounted in the root route, so components read sign-in state from `useAuth` instead of subscribing themselves.
+- Sync completion with the account only in `src/lib/progress-sync.ts` (table `user_progress`): sign-in merges device progress into the account, sign-out clears the device copy, so shared devices never leak progress.
+- Delete an account only through `deleteMyAccount`, which takes the user id from the verified session and removes `user_progress` rows before the auth user, so no one can delete another account or leave orphaned data.
+- Keep the scratchpad in `src/components/scratchpad.tsx`, mounted once in the shell, with strokes in sheet coordinates, so drawings survive page changes and move with the sheet.
+- Keep per-person display data in `public.profiles` (created by the signup trigger, read and saved through `useProfile`), validated by `cleanDisplayName`, so the header and account page share one source.

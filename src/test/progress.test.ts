@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { modules } from "@/lib/curriculum";
+import { cleanDisplayName } from "@/lib/display-name";
 import { defaultModuleId, resolveModuleId, validateModuleSearch } from "@/lib/module-selection";
-import { PROGRESS_KEY, createProgressStore, parseProgress } from "@/lib/progress";
+import { PROGRESS_KEY, createProgressStore, mergeProgress, parseProgress } from "@/lib/progress";
 
 function memoryStorage(initial?: string) {
   const data = new Map<string, string>();
@@ -82,5 +83,30 @@ describe("saved progress", () => {
     expect(full.getSnapshot().saveFailed).toBe(false);
     full.toggle("practice:M1.02");
     expect(full.getSnapshot()).toEqual({ ids: ["practice:M1.01", "practice:M1.02"], saveFailed: true });
+  });
+
+  it("adds what was completed on this device to the account's progress when signing in", () => {
+    expect(mergeProgress(["lesson:limits:s01", "practice:M1.01"], ["practice:M1.01", "official:smt25-1"])).toEqual([
+      "lesson:limits:s01",
+      "practice:M1.01",
+      "official:smt25-1",
+    ]);
+  });
+
+  it("forgets the account's progress on this device after signing out", () => {
+    const storage = memoryStorage('["practice:M1.01"]');
+    const store = createProgressStore(() => storage);
+    store.replace([]);
+    expect(store.getSnapshot()).toEqual({ ids: [], saveFailed: false });
+    expect(storage.data.get(PROGRESS_KEY)).toBe("[]");
+  });
+});
+
+describe("display name", () => {
+  it("accepts 1 to 40 characters after tidying spaces, and rejects anything else", () => {
+    expect(cleanDisplayName("  Verina   Ayoub ")).toBe("Verina Ayoub");
+    expect(cleanDisplayName("a".repeat(40))).toBe("a".repeat(40));
+    expect(cleanDisplayName("a".repeat(41))).toBeNull();
+    expect(cleanDisplayName("   ")).toBeNull();
   });
 });
