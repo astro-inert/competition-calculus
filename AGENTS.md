@@ -36,4 +36,6 @@ use the editor.
 - Render math with KaTeX via the `TeX` helper in `curriculum-ui.tsx` (trust off) so formulas stay safe and consistent.
 - Write lesson, problem and guide text as Markdown with `$…$`/`$$…$$` math and render it only through the `Markdown`/`Inline` helpers in `curriculum-ui.tsx`, so imported study text needs no per-item markup.
 - Tag each official tournament problem with a `moduleIds` list, since one contest question can belong to several modules.
+- Give each official problem a `primary` id that is a module or an `extraTopics` entry, and never force an off-curriculum problem into a module, so module counts stay honest.
+- Derive official paper links from tournament, year and round in `tournaments.ts` instead of storing them per problem, so a changed archive URL is fixed in one place.
 - List an official problem only after its summary has been matched against the linked organizer PDF, so the archive never mislabels a contest question.

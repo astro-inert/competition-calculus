@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { modules, studyGuides } from "@/lib/curriculum";
 import { practice } from "@/lib/questions";
-import { officialProblems } from "@/lib/tournaments";
+import { extraTopics, officialProblems } from "@/lib/tournaments";
 
 const moduleIds = modules.map((m) => m.id);
 const texts = [
   ...modules.flatMap((m) => [m.goal, ...m.lessons.flatMap((l) => [l.overview, l.body])]),
   ...practice.flatMap((q) => [q.prompt, q.hint, q.solution]),
-  ...officialProblems.flatMap((p) => [p.skills, p.hint]),
+  ...officialProblems.flatMap((p) => [p.skills, p.hint ?? ""]),
   ...studyGuides.flatMap((g) => [g.intro, ...g.sections.map((s) => s.body)]),
 ];
 
@@ -24,10 +24,28 @@ describe("curriculum content", () => {
     for (const m of modules) expect(new Set(m.lessons.map((l) => l.id)).size).toBe(m.lessons.length);
     expect(new Set(practice.map((q) => q.id)).size).toBe(practice.length);
     expect(new Set(officialProblems.map((p) => p.id)).size).toBe(officialProblems.length);
+    const topicIds = extraTopics.map((x) => x.id);
     for (const p of officialProblems) {
-      expect(p.moduleIds.length).toBeGreaterThan(0);
+      expect([...moduleIds, ...topicIds]).toContain(p.primary);
+      expect([...p.moduleIds, ...p.topics]).toContain(p.primary);
       for (const id of p.moduleIds) expect(moduleIds).toContain(id);
+      for (const id of p.topics) expect(topicIds).toContain(id);
     }
+  });
+
+  it("indexes all 226 tournament problems with the stated primary topic counts", () => {
+    expect(officialProblems).toHaveLength(226);
+    const count = (id: string) => officialProblems.filter((p) => p.primary === id).length;
+    expect(moduleIds.map(count)).toEqual([30, 28, 64, 28, 10, 8]);
+    expect(["optimization", "geometry", "multivariable", "probability", "analysis", "trigonometry", "algebra", "numerical"].map(count)).toEqual([18, 21, 3, 6, 6, 3, 0, 1]);
+  });
+
+  it("links every tournament problem to its own official paper", () => {
+    const of = (id: string) => officialProblems.find((p) => p.id === id);
+    expect(of("smt23-10")?.problemUrl).toBe("https://www.stanfordmathtournament.org/pdfs/smt2023/calculus-problems.pdf");
+    expect(of("smt12-tb2")?.problemUrl).toBe("https://www.stanfordmathtournament.org/pdfs/smt2012/calculus-tiebreaker-problems.pdf");
+    expect(of("bmt18-4")?.problemUrl).toBe("https://berkeley.mt/archives/bmt-2018/CASP18.pdf");
+    expect(of("bmt25-tb1")?.solutionUrl).toBe("https://berkeley.mt/archives/bmt-2025/calculus-tiebreaker-solutions.pdf");
   });
 
   it("contains only formulas KaTeX can render", () => {
