@@ -26,7 +26,7 @@ export function Inline({text}:{text:string}):ReactNode{
   return <em key={i}><Inline text={part.slice(1,-1)}/></em>;
  });
 }
-type Block={t:'p';text:string}|{t:'h';text:string}|{t:'math';text:string}|{t:'ul';items:string[]}|{t:'ol';items:string[]}|{t:'table';rows:string[][]};
+type Block={t:'p';text:string}|{t:'h';text:string}|{t:'math';text:string}|{t:'ul';items:string[]}|{t:'ol';items:string[];start:number}|{t:'table';rows:string[][]};
 function splitRow(line:string){const cells:string[]=[];let cur='',math=false;for(const ch of line.trim().replace(/^\|/,'').replace(/\|$/,'')){if(ch==='$')math=!math;if(ch==='|'&&!math){cells.push(cur.trim());cur=''}else cur+=ch}cells.push(cur.trim());return cells}
 function parseBlocks(src:string):Block[]{
  const lines=src.split('\n'),out:Block[]=[];let i=0;
@@ -38,7 +38,7 @@ function parseBlocks(src:string):Block[]{
   if(/^#{1,6} /.test(l)){out.push({t:'h',text:l.replace(/^#+ /,'')});i++;continue}
   if(l.startsWith('|')){const rows:string[][]=[];while(i<lines.length&&(lines[i]??'').startsWith('|')){const r=lines[i]??'';if(!/^\|[\s:|-]+\|$/.test(r.trim()))rows.push(splitRow(r));i++}out.push({t:'table',rows});continue}
   const ul=/^[-*] /.test(l),ol=/^\d+\. /.test(l);
-  if(ul||ol){const items:string[]=[];const re=ul?/^[-*] /:/^\d+\. /;while(i<lines.length&&re.test(lines[i]??'')){items.push((lines[i]??'').replace(re,''));i++}out.push(ul?{t:'ul',items}:{t:'ol',items});continue}
+  if(ul||ol){const items:string[]=[];const start=ol?parseInt(l,10):1;const re=ul?/^[-*] /:/^\d+\. /;while(i<lines.length&&re.test(lines[i]??'')){items.push((lines[i]??'').replace(re,''));i++}out.push(ul?{t:'ul',items}:{t:'ol',items,start});continue}
   let buf=l;i++;while(i<lines.length&&!special(lines[i]??'')){buf+=' '+(lines[i]??'');i++}out.push({t:'p',text:buf});
  }
  return out;
@@ -49,7 +49,7 @@ export function Markdown({source,className=''}:{source:string;className?:string}
   if(b.t==='math')return <TeX key={i} tex={b.text} display/>;
   if(b.t==='h')return <h4 key={i}><Inline text={b.text}/></h4>;
   if(b.t==='ul')return <ul key={i}>{b.items.map((x,j)=><li key={j}><Inline text={x}/></li>)}</ul>;
-  if(b.t==='ol')return <ol key={i}>{b.items.map((x,j)=><li key={j}><Inline text={x}/></li>)}</ol>;
+  if(b.t==='ol')return <ol key={i} start={b.start}>{b.items.map((x,j)=><li key={j}><Inline text={x}/></li>)}</ol>;
   if(b.t==='table'){const [head,...rest]=b.rows;return <div key={i} className="cc-md-table"><table><thead><tr>{(head??[]).map((c,j)=><th key={j}><Inline text={c}/></th>)}</tr></thead><tbody>{rest.map((r,j)=><tr key={j}>{r.map((c,k)=><td key={k}><Inline text={c}/></td>)}</tr>)}</tbody></table></div>}
   return <p key={i} className={/^\*\*(Worked example|Example|Contest application)/.test(b.text)?'cc-md-example':undefined}><Inline text={b.text}/></p>;
  })}</div>;

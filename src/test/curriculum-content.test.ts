@@ -68,6 +68,12 @@ describe("curriculum content", () => {
     expect(of("bmt25-tb1")?.solutionUrl).toBe("https://berkeley.mt/archives/bmt-2025/calculus-tiebreaker-solutions.pdf");
   });
 
+  it("shows the revised reference tools once each on the Resources sheets", () => {
+    const titles = studyGuides.find((g) => g.id === "sheets")?.sections.map((s) => s.title) ?? [];
+    expect(new Set(titles).size).toBe(titles.length);
+    expect(titles.slice(-5)).toEqual(["Master rigor and error-prevention checklist", "One-page technique selector", "Memorize", "Mistake-prevention audit", "Recommended study sequence"]);
+  });
+
   it("contains only formulas KaTeX can render", () => {
     const bad: string[] = [];
     for (const text of texts) {

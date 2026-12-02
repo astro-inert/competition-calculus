@@ -7,3 +7,4 @@
 - [x] Import Modules 7–10: 44 lessons, 80 original problems, extra prerequisites.
 - [x] Apply the individually matched index: all 226 tournament problems have a reviewed primary module and lesson; no placements remain under review.
 - [x] Apply the internal resources upgrade: unified prerequisites, ten module formula sheets, selector, rigor audit and six-step workflow.
+- [x] Apply the four revised Resources sections (rigor checklist, technique selector, Memorize, mistake-prevention audit) and show the updated Recommended study sequence again.

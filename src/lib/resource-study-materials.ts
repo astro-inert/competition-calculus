@@ -83,10 +83,6 @@ const sheetsSections: StudyGuide["sections"] = [
   {
     "title": "Cross-module technique selector",
     "body": "| You see | Try first | Related module |\n|---|---|---|\n| High derivative / coefficient | Power series | M1, M2, M4 |\n| Non-elementary parameter integral | Differentiate under integral sign | M3 |\n| Factorial-weighted sum | EGF or $x\\,d/dx$ | M4 |\n| Convolution integral equation | Differentiate / Laplace transform | M5 |\n| Dynamical iteration limit | Invariant interval + stability | M6 |\n| Rotated ellipse region | Linear transform + Jacobian | M7 |\n| Moving tangent / envelope | Implicit equations + parameter derivative | M8 |\n| Random geometry | Uniform area ratio or joint density | M9 |\n| Best constant / inequality | Convexity + equality analysis | M10 |\n| Geometric expectation | M8 area together with M9 probability | M8–M9 |\n| Integral inequality | M3 techniques with M10 bounds | M3–M10 |\n\n**Decision rule.** Use the least machinery that exposes the structure, then state precisely why the step is legitimate. The hardest problems often combine two or three rows."
-  },
-  {
-    "title": "Master rigor and error-prevention checklist",
-    "body": "1. Write the domain and all exceptional values before algebraic cancellation or division.\n2. Track branches and monotonicity for substitutions, inverses and transformations.\n3. State differentiability and regularity before using MVT, Taylor, Leibniz or implicit differentiation.\n4. Distinguish ordinary improper integrals from principal values and ensure every singular endpoint converges.\n5. Do not exchange infinite sums, limits, derivatives and integrals without justification.\n6. Prove iterative convergence; solving $f(L)=L$ provides candidate limits only.\n7. Put the factor $r$ in polar integrals and the absolute Jacobian in general changes of variables.\n8. For continuous distributions, verify nonnegative density and total mass one; check support and branches.\n9. For optimization, check boundaries and constrained singularities, then prove global optimality.\n10. For a sharp inequality, prove the inequality and identify exact equality or a limiting extremizer.\n11. For geometric curves, verify orientation, tracing multiplicity, endpoints and self-intersection.\n12. For an ODE derived from an integral equation, substitute the result back into the original equation.\n13. For contest solutions, show a complete argument, not only a numeric expression."
   }
 ];
 
@@ -109,8 +105,8 @@ export const studyGuides: StudyGuide[] = originalStudyGuides
     if (guide.id === 'sheets') return {
       ...guide,
       title: 'Competition Calculus — Formula & Decision Sheets (Modules 1–10)',
-      intro: 'Module-specific formulas, technique-recognition tables, necessary hypotheses and error checks. These expand the original compact reference sheets.',
-      sections: [...sheetsSections, ...guide.sections.filter(s => s.title !== 'Recommended study sequence')],
+      intro: 'A formula sheet for each module, followed by the quick-reference tools. ' + guide.intro,
+      sections: [...sheetsSections, ...guide.sections],
     };
     if (guide.id === 'method') return {
       ...guide,
