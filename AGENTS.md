@@ -32,3 +32,5 @@ use the editor.
 ## Application structure
 - Keep the shared learning navigation in the root shell and each workspace section in its own route so navigation and page metadata remain consistent.
 - Keep reusable empty learning views in the learning-page module so placeholders can be replaced without duplicating page layout.
+- Keep curriculum, practice and tournament data in `src/lib/{curriculum,questions,tournaments}.ts` and render it only through `src/components/curriculum-ui.tsx`, so content edits never touch routes or layout.
+- Render math with KaTeX via the `TeX` helper in `curriculum-ui.tsx` (trust off) so formulas stay safe and consistent.
