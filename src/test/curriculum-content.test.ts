@@ -14,10 +14,17 @@ const texts = [
 ];
 
 describe("curriculum content", () => {
-  it("has six modules with 15 original problems each", () => {
-    expect(modules).toHaveLength(6);
-    expect(practice).toHaveLength(90);
-    for (const id of moduleIds) expect(practice.filter((q) => q.moduleId === id)).toHaveLength(15);
+  it("has ten modules: 15 original problems each in Modules 1–6 and 20 each in Modules 7–10", () => {
+    expect(modules.map((m) => m.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(practice).toHaveLength(170);
+    for (const m of modules) expect(practice.filter((q) => q.moduleId === m.id)).toHaveLength(m.number <= 6 ? 15 : 20);
+    expect(modules.slice(6).map((m) => m.lessons.filter((l) => l.kind === "topic").length)).toEqual([9, 11, 13, 11]);
+  });
+
+  it("keeps Modules 7–10 tournament placements as suggestions beside the reviewed topic", () => {
+    const suggested = officialProblems.filter((p) => p.proposed !== undefined);
+    expect(modules.slice(6).map((m) => suggested.filter((p) => p.proposed === m.id).length)).toEqual([3, 29, 7, 15]);
+    for (const p of suggested) expect(moduleIds.slice(0, 6)).not.toContain(p.primary);
   });
 
   it("gives every lesson and problem a unique id and a known module", () => {
@@ -36,7 +43,7 @@ describe("curriculum content", () => {
   it("indexes all 226 tournament problems with the stated primary topic counts", () => {
     expect(officialProblems).toHaveLength(226);
     const count = (id: string) => officialProblems.filter((p) => p.primary === id).length;
-    expect(moduleIds.map(count)).toEqual([30, 28, 64, 28, 10, 8]);
+    expect(moduleIds.map(count)).toEqual([30, 28, 64, 28, 10, 8, 0, 0, 0, 0]);
     expect(["optimization", "geometry", "multivariable", "probability", "analysis", "trigonometry", "algebra", "numerical"].map(count)).toEqual([18, 21, 3, 6, 6, 3, 0, 1]);
   });
 

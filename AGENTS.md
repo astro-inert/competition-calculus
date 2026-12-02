@@ -39,3 +39,5 @@ use the editor.
 - Give each official problem a `primary` id that is a module or an `extraTopics` entry, and never force an off-curriculum problem into a module, so module counts stay honest.
 - Derive official paper links from tournament, year and round in `tournaments.ts` instead of storing them per problem, so a changed archive URL is fixed in one place.
 - List an official problem only after its summary has been matched against the linked organizer PDF, so the archive never mislabels a contest question.
+- Record an unreviewed module placement of an official problem in its `proposed` field and show it as under review, leaving `primary` on the reviewed topic, so suggestions are never presented as verified.
+- Keep lesson and problem ids stable (`sNN` per module, `M<n>.NN` for practice), since saved progress in the browser is keyed by them.
