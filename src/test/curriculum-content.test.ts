@@ -1,7 +1,8 @@
 import katex from "katex";
 import { describe, expect, it } from "vitest";
 
-import { modules, studyGuides } from "@/lib/curriculum";
+import { modules } from "@/lib/curriculum";
+import { studyGuides } from "@/lib/resource-study-materials";
 import { practice } from "@/lib/questions";
 import { extraTopics, officialProblems } from "@/lib/tournaments";
 

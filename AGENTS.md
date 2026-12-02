@@ -32,7 +32,7 @@ use the editor.
 ## Application structure
 - Keep the shared learning navigation in the root shell and each workspace section in its own route so navigation and page metadata remain consistent.
 - Keep reusable empty learning views in the learning-page module so placeholders can be replaced without duplicating page layout.
-- Keep curriculum, practice and tournament data in `src/lib/{curriculum,questions,tournaments}.ts` and render it only through `src/components/curriculum-ui.tsx`, so content edits never touch routes or layout.
+- Keep curriculum, practice, tournament and Resources-guide data in `src/lib/{curriculum,questions,tournaments,resource-study-materials}.ts` and render it only through `src/components/curriculum-ui.tsx`, so content edits never touch routes or layout.
 - Render math with KaTeX via the `TeX` helper in `curriculum-ui.tsx` (trust off) so formulas stay safe and consistent.
 - Write lesson, problem and guide text as Markdown with `$…$`/`$$…$$` math and render it only through the `Markdown`/`Inline` helpers in `curriculum-ui.tsx`, so imported study text needs no per-item markup.
 - Tag each official tournament problem with a `moduleIds` list, since one contest question can belong to several modules.
@@ -42,3 +42,4 @@ use the editor.
 - Record an unreviewed module placement of an official problem in its `proposed` field and show it as under review, leaving `primary` on the reviewed topic, so suggestions are never presented as verified.
 - Keep lesson and problem ids stable (`sNN` per module, `M<n>.NN` for practice), since saved progress in the browser is keyed by them.
 - Record a concern about an organizer's printed answer in the problem's `note` field and show it on the card, leaving links and summaries unchanged, so the archive never silently endorses or rewrites an official key.
+- Read `studyGuides` for display and tests from `src/lib/resource-study-materials.ts`, which extends the base guides in `curriculum.ts`, so the Resources page has one source.
