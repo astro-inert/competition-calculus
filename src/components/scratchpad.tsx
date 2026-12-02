@@ -26,6 +26,7 @@ export function Scratchpad() {
   const strokes = useRef<Stroke[]>([]);
   const current = useRef<Stroke | null>(null);
   const grab = useRef<{ dx: number; dy: number } | null>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   const paint = useCallback(() => {
     const el = canvas.current;
@@ -75,8 +76,18 @@ export function Scratchpad() {
       if (size) setPosition((prev) => (prev ? clamp(prev, size.width, size.height) : prev));
       paint();
     };
+    // Escape closes the pad wherever the focus is, and hands focus back to the pencil button.
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open, paint]);
 
   function point(event: PointerEvent<HTMLCanvasElement>): [number, number] {
@@ -136,9 +147,6 @@ export function Scratchpad() {
           role="dialog"
           aria-label="Scratchpad"
           style={position ? { left: position.x, top: position.y } : { visibility: "hidden" }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setOpen(false);
-          }}
         >
           <div className="scratchpad-bar">
             <div
@@ -172,7 +180,7 @@ export function Scratchpad() {
           />
         </div>
       )}
-      <button type="button" className="scratchpad-toggle" aria-label={open ? "Close scratchpad" : "Open scratchpad"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button ref={toggle} type="button" className="scratchpad-toggle" aria-label={open ? "Close scratchpad" : "Open scratchpad"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <Pencil size={20} />
       </button>
     </>
