@@ -9,7 +9,7 @@ const moduleIds = modules.map((m) => m.id);
 const texts = [
   ...modules.flatMap((m) => [m.goal, ...m.lessons.flatMap((l) => [l.overview, l.body])]),
   ...practice.flatMap((q) => [q.prompt, q.hint, q.solution]),
-  ...officialProblems.flatMap((p) => [p.skills, p.hint ?? ""]),
+  ...officialProblems.flatMap((p) => [p.skills, p.hint ?? "", p.note ?? ""]),
   ...studyGuides.flatMap((g) => [g.intro, ...g.sections.map((s) => s.body)]),
 ];
 
@@ -21,10 +21,22 @@ describe("curriculum content", () => {
     expect(modules.slice(6).map((m) => m.lessons.filter((l) => l.kind === "topic").length)).toEqual([9, 11, 13, 11]);
   });
 
-  it("keeps Modules 7–10 tournament placements as suggestions beside the reviewed topic", () => {
-    const suggested = officialProblems.filter((p) => p.proposed !== undefined);
-    expect(modules.slice(6).map((m) => suggested.filter((p) => p.proposed === m.id).length)).toEqual([3, 29, 7, 15]);
-    for (const p of suggested) expect(moduleIds.slice(0, 6)).not.toContain(p.primary);
+  it("places every tournament problem in a reviewed module with a lesson, none under review", () => {
+    for (const p of officialProblems) {
+      expect(p.proposed).toBeUndefined();
+      expect(moduleIds).toContain(p.primary);
+      expect(p.moduleIds[0]).toBe(p.primary);
+      expect(p.lesson).toBeTruthy();
+    }
+    const primary = (id: string) => officialProblems.find((p) => p.id === id)?.primary;
+    expect(primary("smt19-4")).toBe("series");
+    expect(primary("smt19-9")).toBe("m8-geometric");
+    expect(primary("smt19-tb1")).toBe("series");
+    expect(primary("smt13-8")).toBe("m10-optimization");
+  });
+
+  it("flags the two BMT 2018 tiebreaker answers that conflict with the printed integrals", () => {
+    expect(officialProblems.filter((p) => p.note !== undefined).map((p) => p.id)).toEqual(["bmt18-tb1", "bmt18-tb2"]);
   });
 
   it("gives every lesson and problem a unique id and a known module", () => {
@@ -43,8 +55,8 @@ describe("curriculum content", () => {
   it("indexes all 226 tournament problems with the stated primary topic counts", () => {
     expect(officialProblems).toHaveLength(226);
     const count = (id: string) => officialProblems.filter((p) => p.primary === id).length;
-    expect(moduleIds.map(count)).toEqual([30, 28, 64, 28, 10, 8, 0, 0, 0, 0]);
-    expect(["optimization", "geometry", "multivariable", "probability", "analysis", "trigonometry", "algebra", "numerical"].map(count)).toEqual([18, 21, 3, 6, 6, 3, 0, 1]);
+    expect(moduleIds.map(count)).toEqual([31, 28, 67, 30, 6, 8, 1, 33, 8, 14]);
+    expect(["optimization", "geometry", "multivariable", "probability", "analysis", "trigonometry", "algebra", "numerical"].map(count)).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it("links every tournament problem to its own official paper", () => {
