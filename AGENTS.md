@@ -51,4 +51,5 @@ use the editor.
 - Sync completion with the account only in `src/lib/progress-sync.ts` (table `user_progress`): sign-in merges device progress into the account, sign-out clears the device copy, so shared devices never leak progress.
 - Delete an account only through `deleteMyAccount`, which takes the user id from the verified session and removes `user_progress` rows before the auth user, so no one can delete another account or leave orphaned data.
 - Keep the scratchpad in `src/components/scratchpad.tsx`, mounted once in the shell, with strokes in sheet coordinates, so drawings survive page changes and move with the sheet.
+- Expand the scratchpad without scaling its stroke coordinates, repaint via ResizeObserver, and retain its compact position, so resizing never loses drawings or its placement.
 - Keep per-person display data in `public.profiles` (created by the signup trigger, read and saved through `useProfile`), validated by `cleanDisplayName`, so the header and account page share one source.

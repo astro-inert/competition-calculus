@@ -1,5 +1,6 @@
-import { Eraser, GripHorizontal, Pencil, Trash2, Undo2, X } from "lucide-react";
+import { Eraser, GripHorizontal, Maximize2, Minimize2, Pencil, Trash2, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Button } from "@/components/ui/button";
 
 // A movable sheet of scrap paper. Strokes are stored in the sheet's own coordinates,
 // so whatever is drawn travels with the sheet when it is moved.
@@ -18,6 +19,7 @@ function clamp(pos: Position, width: number, height: number): Position {
 
 export function Scratchpad() {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const [erasing, setErasing] = useState(false);
   const [strokeCount, setStrokeCount] = useState(0);
@@ -67,13 +69,13 @@ export function Scratchpad() {
   useEffect(() => {
     if (!open) return;
     const box = pad.current?.getBoundingClientRect();
-    if (box) {
+    if (box && !expanded) {
       setPosition((prev) => clamp(prev ?? { x: window.innerWidth - box.width - 20, y: window.innerHeight - box.height - 88 }, box.width, box.height));
     }
     paint();
     const onResize = () => {
       const size = pad.current?.getBoundingClientRect();
-      if (size) setPosition((prev) => (prev ? clamp(prev, size.width, size.height) : prev));
+      if (size && !expanded) setPosition((prev) => (prev ? clamp(prev, size.width, size.height) : prev));
       paint();
     };
     // Escape closes the pad wherever the focus is, and hands focus back to the pencil button.
@@ -84,11 +86,14 @@ export function Scratchpad() {
     };
     window.addEventListener("resize", onResize);
     document.addEventListener("keydown", onKey);
+    const observer = new ResizeObserver(paint);
+    if (canvas.current) observer.observe(canvas.current);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", onResize);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, paint]);
+  }, [open, expanded, paint]);
 
   function point(event: PointerEvent<HTMLCanvasElement>): [number, number] {
     const box = event.currentTarget.getBoundingClientRect();
@@ -123,7 +128,7 @@ export function Scratchpad() {
   }
 
   function startMove(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !position) return;
+    if (event.button !== 0 || !position || expanded) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     grab.current = { dx: event.clientX - position.x, dy: event.clientY - position.y };
   }
@@ -133,7 +138,7 @@ export function Scratchpad() {
   function moveWithKeys(event: KeyboardEvent<HTMLDivElement>) {
     const shift: Record<string, [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
     const by = shift[event.key];
-    if (!by || !position) return;
+    if (!by || !position || expanded) return;
     event.preventDefault();
     place({ x: position.x + by[0], y: position.y + by[1] });
   }
@@ -143,10 +148,10 @@ export function Scratchpad() {
       {open && (
         <div
           ref={pad}
-          className="scratchpad"
+          className={`scratchpad${expanded ? " scratchpad-expanded" : ""}`}
           role="dialog"
           aria-label="Scratchpad"
-          style={position ? { left: position.x, top: position.y } : { visibility: "hidden" }}
+          style={expanded ? { left: MARGIN, top: MARGIN } : position ? { left: position.x, top: position.y } : { visibility: "hidden" }}
         >
           <div className="scratchpad-bar">
             <div
@@ -154,6 +159,7 @@ export function Scratchpad() {
               role="button"
               tabIndex={0}
               aria-label="Move scratchpad (drag, or use the arrow keys)"
+              aria-disabled={expanded}
               onPointerDown={startMove}
               onPointerMove={move}
               onPointerUp={() => (grab.current = null)}
@@ -163,11 +169,12 @@ export function Scratchpad() {
               <GripHorizontal size={16} aria-hidden="true" />
               <span>Scratchpad</span>
             </div>
-            <button type="button" className={erasing ? "" : "is-active"} aria-pressed={!erasing} aria-label="Pencil" title="Pencil" onClick={() => setErasing(false)}><Pencil size={15} /></button>
-            <button type="button" className={erasing ? "is-active" : ""} aria-pressed={erasing} aria-label="Eraser" title="Eraser" onClick={() => setErasing(true)}><Eraser size={15} /></button>
-            <button type="button" aria-label="Undo last stroke" title="Undo" onClick={undo} disabled={strokeCount === 0}><Undo2 size={15} /></button>
-            <button type="button" aria-label="Clear scratchpad" title="Clear" onClick={clear} disabled={strokeCount === 0}><Trash2 size={15} /></button>
-            <button type="button" aria-label="Close scratchpad" title="Close" onClick={() => setOpen(false)}><X size={15} /></button>
+            <Button variant="ghost" size="icon" type="button" className={erasing ? "" : "is-active"} aria-pressed={!erasing} aria-label="Pencil" title="Pencil" onClick={() => setErasing(false)}><Pencil size={15} /></Button>
+            <Button variant="ghost" size="icon" type="button" className={erasing ? "is-active" : ""} aria-pressed={erasing} aria-label="Eraser" title="Eraser" onClick={() => setErasing(true)}><Eraser size={15} /></Button>
+            <Button variant="ghost" size="icon" type="button" aria-label="Undo last stroke" title="Undo" onClick={undo} disabled={strokeCount === 0}><Undo2 size={15} /></Button>
+            <Button variant="ghost" size="icon" type="button" aria-label="Clear scratchpad" title="Clear" onClick={clear} disabled={strokeCount === 0}><Trash2 size={15} /></Button>
+            <Button variant="ghost" size="icon" type="button" aria-label={expanded ? "Shrink scratchpad" : "Expand scratchpad"} title={expanded ? "Shrink scratchpad" : "Expand scratchpad"} aria-pressed={expanded} onClick={() => { grab.current = null; setExpanded((value) => !value); }}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</Button>
+            <Button variant="ghost" size="icon" type="button" aria-label="Close scratchpad" title="Close" onClick={() => setOpen(false)}><X size={15} /></Button>
           </div>
           <canvas
             ref={canvas}
@@ -180,9 +187,9 @@ export function Scratchpad() {
           />
         </div>
       )}
-      <button ref={toggle} type="button" className="scratchpad-toggle" aria-label={open ? "Close scratchpad" : "Open scratchpad"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <Button ref={toggle} size="icon" type="button" className="scratchpad-toggle" aria-label={open ? "Close scratchpad" : "Open scratchpad"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <Pencil size={20} />
-      </button>
+      </Button>
     </>
   );
 }
